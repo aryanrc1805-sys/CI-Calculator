@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Compound Interest Calculator</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--text-main);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        /* Icons inside inputs */
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem; /* Padding left for icon */
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        /* Adjust padding for select as it has no left icon usually */
+        select {
+            padding-left: 1rem;
+            background-color: white;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: none; /* Hidden by default */
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .result-row.total {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        /* Utility to show error borders */
+        .error-border {
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <div class="header">
+            <h1>Compound Interest Calculator</h1>
+            <p>Calculate your returns with precision</p>
+        </div>
+
+        <form id="ciForm">
+            <div class="form-group">
+                <label for="frequency">Compounding Frequency</label>
+                <select id="frequency" required>
+                    <option value="1">Annually (Once a year)</option>
+                    <option value="2">Half Yearly (Twice a year)</option>
+                    <option value="4">Quarterly (Four times a year)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="principal">Principal Amount (P)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">₹</span>
+                    <input type="number" id="principal" placeholder="e.g. 50000" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="rate">Rate of Interest (R)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">%</span>
+                    <input type="number" id="rate" placeholder="e.g. 8" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="time">Time Period (Years)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📅</span>
+                    <input type="number" id="time" placeholder="e.g. 5" min="0" required>
+                </div>
+            </div>
+
+            <button type="submit">Calculate Returns</button>
+        </form>
+
+        <div id="resultSection" class="result-section">
+            <div class="result-row">
+                <span>Principal Amount:</span>
+                <span id="displayPrincipal">₹ 0</span>
+            </div>
+            <div class="result-row">
+                <span>Interest Earned:</span>
+                <span id="displayInterest">₹ 0</span>
+            </div>
+            <div class="result-row total">
+                <span>Total Amount:</span>
+                <span id="displayTotal">₹ 0</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            Thank You, Please Visit Again!
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('ciForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page refresh
+
+            // 1. Get Values
+            const freq = parseInt(document.getElementById('frequency').value);
+            const P = parseFloat(document.getElementById('principal').value);
+            const R = parseFloat(document.getElementById('rate').value);
+            const T = parseFloat(document.getElementById('time').value);
+
+            // 2. Validation
+            if (isNaN(P) || isNaN(R) || isNaN(T) || P < 0 || R < 0 || T < 0) {
+                alert("Please enter valid positive numbers.");
+                return;
+            }
+
+            // 3. Calculation Logic (Matches your Python Logic)
+            // Formula: A = P * (1 + (R / n) / 100) ^ (T * n)
+            // In Python: P * (1 + (R / freq) / 100) ** (T * freq)
+            
+            // Note: In your python script, for half-yearly you did (R/2)/100.
+            // My 'freq' variable here corresponds to 'n' (1, 2, or 4).
+            
+            const base = 1 + ( (R / freq) / 100 );
+            const exponent = T * freq;
+            const CA = P * Math.pow(base, exponent);
+            const CI = CA - P;
+
+            // 4. Formatting as Currency (INR)
+            const formatter = new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            // 5. Update UI
+            document.getElementById('displayPrincipal').textContent = formatter.format(P);
+            document.getElementById('displayInterest').textContent = formatter.format(CI);
+            document.getElementById('displayTotal').textContent = formatter.format(CA);
+
+            // Show the result section with a smooth fade-in
+            const resultSection = document.getElementById('resultSection');
+            resultSection.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
